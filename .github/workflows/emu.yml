@@ -37,18 +37,18 @@ jobs:
           arch: x86_64
           script: |
             adb install -r ms.apk
-            adb shell pm grant com.gipril.mediasaver android.permission.POST_NOTIFICATIONS
+            adb shell pm grant com.gipril.mediasaver android.permission.POST_NOTIFICATIONS || true
             adb shell am start -n com.gipril.mediasaver/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://www.w3schools.com/html/html5_video.asp
             sleep 25
-            adb exec-out screencap -p > ms-1.png
-            python3 tap.py "الملفات المكتشفة"
+            adb exec-out screencap -p > ms-1.png || true
+            python3 tap.py "الملفات المكتشفة" || true
             sleep 2
-            adb exec-out screencap -p > ms-2.png
-            python3 tap.py "mov_bbb"
+            adb exec-out screencap -p > ms-2.png || true
+            python3 tap.py "mov_bbb" || true
             sleep 8
-            adb exec-out screencap -p > ms-3.png
-            adb shell ls -l /sdcard/Download/MediaSaver > ms-ls.txt
-            adb logcat -d > ms-log.txt
+            adb exec-out screencap -p > ms-3.png || true
+            adb shell ls -l /sdcard/Download/ /sdcard/Download/MediaSaver > ms-ls.txt 2>&1 || true
+            adb logcat -d -s MediaSaver:* AndroidRuntime:E > ms-log.txt || true
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: shots
@@ -59,3 +59,4 @@ jobs:
             ms-2.png
             ms-3.png
             ms-ls.txt
+            ms-log.txt
