@@ -35,20 +35,24 @@ jobs:
           api-level: 33
           target: google_apis
           arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -dns-server 8.8.8.8
           script: |
             adb install -r ms.apk
             adb shell pm grant com.gipril.mediasaver android.permission.POST_NOTIFICATIONS || true
-            adb shell am start -n com.gipril.mediasaver/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://www.w3schools.com/html/html5_video.asp
-            sleep 25
+            adb shell ping -c 2 8.8.8.8 > ms-ls.txt 2>&1 || true
+            adb shell am start -n com.gipril.mediasaver/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://www.youtube.com/watch?v=jNQXAC9IVRw || true
+            sleep 15
             adb exec-out screencap -p > ms-1.png || true
-            python3 tap.py "الملفات المكتشفة" || true
+            python3 tap.py "تحميل (أي موقع)" || true
             sleep 2
             adb exec-out screencap -p > ms-2.png || true
-            python3 tap.py "mov_bbb" || true
-            sleep 8
+            python3 tap.py "360p" || true
+            sleep 60
             adb exec-out screencap -p > ms-3.png || true
-            adb shell ls -l /sdcard/Download/ /sdcard/Download/MediaSaver > ms-ls.txt 2>&1 || true
-            adb logcat -d -s MediaSaver:* AndroidRuntime:E > ms-log.txt || true
+            sleep 60
+            adb exec-out screencap -p > ms-4.png || true
+            adb shell ls -lR /sdcard/Download/ >> ms-ls.txt 2>&1 || true
+            adb logcat -d -s AndroidRuntime:E > ms-log.txt || true
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: shots
@@ -58,5 +62,6 @@ jobs:
             ms-1.png
             ms-2.png
             ms-3.png
+            ms-4.png
             ms-ls.txt
             ms-log.txt
