@@ -25,7 +25,7 @@ jobs:
           subprocess.run(["adb","pull","/sdcard/u.xml","u.xml"],capture_output=True)
           x=open("u.xml",encoding="utf-8").read()
           for m in re.finditer(r'<node[^>]*?text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x):
-              if sys.argv[1] in m.group(1):
+              if (m.group(1).strip()==sys.argv[1][1:]) if sys.argv[1].startswith('=') else (sys.argv[1] in m.group(1)):
                   a=list(map(int,m.groups()[1:]))
                   subprocess.run(["adb","shell","input","tap",str((a[0]+a[2])//2),str((a[1]+a[3])//2)]); print("tapped",m.group(1)); break
           else: print("notfound")
@@ -40,19 +40,20 @@ jobs:
             adb install -r ms.apk
             adb shell pm grant com.gipril.mediasaver android.permission.POST_NOTIFICATIONS || true
             adb shell ping -c 2 8.8.8.8 > ms-ls.txt 2>&1 || true
-            adb shell am start -n com.gipril.mediasaver/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://www.w3schools.com/html/mov_bbb.mp4 || true
-            sleep 15
+            adb logcat -c
+            adb shell am start -n com.gipril.mediasaver/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://www.instagram.com/reel/DgZgOQRoqQr/ || true
+            sleep 25
             adb exec-out screencap -p > ms-1.png || true
-            python3 tap.py "تحميل (أي موقع)" || true
+            python3 tap.py "=تحميل" || true
             sleep 2
             adb exec-out screencap -p > ms-2.png || true
-            python3 tap.py "360p" || true
-            sleep 60
+            python3 tap.py "أفضل جودة" || true
+            sleep 90
             adb exec-out screencap -p > ms-3.png || true
             sleep 60
             adb exec-out screencap -p > ms-4.png || true
+            adb logcat -d | grep -i "msdl\|AndroidRuntime" | tail -60 > ms-log.txt || true
             adb shell ls -lR /sdcard/Download/ >> ms-ls.txt 2>&1 || true
-            adb logcat -d -s AndroidRuntime:E > ms-log.txt || true
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: shots
