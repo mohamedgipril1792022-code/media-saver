@@ -40,7 +40,7 @@ jobs:
             adb install -r ms.apk
             adb shell pm grant com.gipril.mediasaver android.permission.POST_NOTIFICATIONS || true
             adb shell ping -c 2 8.8.8.8 > ms-ls.txt 2>&1 || true
-            adb shell am start -n com.gipril.mediasaver/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://www.youtube.com/watch?v=jNQXAC9IVRw || true
+            adb shell am start -n com.gipril.mediasaver/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://www.w3schools.com/html/mov_bbb.mp4 || true
             sleep 15
             adb exec-out screencap -p > ms-1.png || true
             python3 tap.py "تحميل (أي موقع)" || true
