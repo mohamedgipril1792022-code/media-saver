@@ -37,11 +37,14 @@ jobs:
           KS_PASS: ${{ secrets.KS_PASS }}
         run: gradle :app:assembleRelease --no-daemon
       - run: cp android/app/build/outputs/apk/release/app-release.apk media-saver.apk
+      - run: echo "${{ github.run_number }}" > version.txt
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name == 'main' && 'latest' || 'preview' }}
           prerelease: ${{ github.ref_name != 'main' }}
           name: Media Saver ${{ github.run_number }}
           body: "media-saver.apk لتطبيق تحميل الميديا للموبايل."
-          files: media-saver.apk
+          files: |
+            media-saver.apk
+            version.txt
           make_latest: ${{ github.ref_name == 'main' }}
