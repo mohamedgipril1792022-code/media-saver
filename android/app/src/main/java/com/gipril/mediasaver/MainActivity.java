@@ -36,7 +36,7 @@ public class MainActivity extends Activity implements Queue.Watch {
     int tab = 0;
     String fromUrl = "", fromPage = "";
 
-    static String version(Activity a) { return "نسخة " + Ui.ar(Updater.ver(a)) + " · " + SHORT; }
+    static String version(Activity a) { return "نسخة " + Ui.ar(Updater.ver(a)) + "\u00A0 · \u00A0" + SHORT; }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);

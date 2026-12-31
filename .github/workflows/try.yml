@@ -2,6 +2,7 @@ name: Try on emulator
 on:
   push:
     branches: [dev]
+    paths: ["android/**", "tools/**"]
 permissions:
   contents: write
 jobs:
