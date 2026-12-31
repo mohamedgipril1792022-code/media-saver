@@ -111,7 +111,7 @@ public class MainActivity extends Activity implements Queue.Watch {
             ArrayList<String> ls = Engine.links(i.getStringExtra(Intent.EXTRA_TEXT));
             if (ls.isEmpty()) { Toast.makeText(this, "مفيش رابط في اللي اتشارك", Toast.LENGTH_LONG).show(); return; }
             if (Ui.sp(this).getBoolean("instant", false)) {
-                ArrayList<Job> js = new ArrayList<>(); for (String u : ls) js.add(Queue.make(u, Ui.sp(this).getString("q", "720")));
+                ArrayList<Job> js = new ArrayList<>(); for (String u : ls) { Job j = Queue.make(u, Ui.sp(this).getString("q", "720")); if (Engine.IMG.matcher(u).find()) { j.q = "img"; j.direct = u; j.title = Engine.fileTitle(u); } js.add(j); }
                 Queue.get(this).add(js); tab(1); return;
             }
             home.go(android.text.TextUtils.join("\n", ls));

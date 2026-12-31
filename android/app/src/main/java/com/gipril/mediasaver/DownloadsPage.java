@@ -96,7 +96,7 @@ final class DownloadsPage implements Queue.Watch {
     final class Row {
         final LinearLayout out = Ui.col(a), l = Ui.row(a);
         final ThumbView th = new ThumbView(a, 14);
-        final TextView name = Ui.text(a, "", 15, Ui.INK, Ui.S), pct = Ui.text(a, "", 15, Ui.ACC, Ui.B), sub = Ui.text(a, "", 13, Ui.MUTED, Ui.R);
+        final TextView name = Ui.text(a, "", 15, Ui.INK, Ui.S), pct = Ui.text(a, "", 15, Ui.ACC, Ui.B), sub = Ui.meta(a, "", 13);
         final ImageView act = Ui.iconBtn(a, R.drawable.ic_pause, "", Ui.INK, 0);
         Job j;
         int icon;
@@ -106,8 +106,8 @@ final class DownloadsPage implements Queue.Watch {
             l.setPadding(Ui.dp(10), Ui.dp(10), Ui.dp(4), Ui.dp(10)); l.setBackground(Ui.press(Ui.shape(Ui.CARD, 20), 20));
             l.addView(th, Ui.lp(104, 72, 0, 0, 0, 0, 0));
             LinearLayout w = Ui.col(a);
-            name.setMaxLines(2); name.setEllipsize(android.text.TextUtils.TruncateAt.END); name.setLineSpacing(Ui.dp(2), 1); w.addView(name);
-            LinearLayout s = Ui.row(a); s.addView(pct, Ui.lp(-2, -2, 0, 0, 0, 8, 0)); sub.setMaxLines(2); sub.setLineSpacing(Ui.dp(1), 1); s.addView(sub, Ui.grow(0));
+            name.setMaxLines(2); name.setEllipsize(android.text.TextUtils.TruncateAt.END); name.setLineSpacing(0, 1); w.addView(name);
+            LinearLayout s = Ui.row(a); s.setGravity(Gravity.TOP); s.addView(pct, Ui.lp(-2, -2, 0, 0, 0, 8, 0)); sub.setMaxLines(2); sub.setLineSpacing(0, 1); s.addView(sub, Ui.grow(0));
             w.addView(s, Ui.fill(6));
             l.addView(w, Ui.grow(12)); l.addView(act);
             l.setClickable(true);
@@ -125,8 +125,8 @@ final class DownloadsPage implements Queue.Watch {
             th.progress(j.state == Job.DONE ? 1 : Math.max(0, j.pct));
             Ui.show(pct, moving && j.pct >= 0); if (j.pct >= 0) pct.setText(Ui.ar(Math.round(j.pct * 100)) + "٪");
             String t = j.state == Job.WAIT ? "في الطابور" : j.state == Job.PAUSED ? "واقف" : j.state == Job.FAIL ? Engine.friendly(j.err) : j.state == Job.DONE
-                ? (j.note.length() > 0 ? j.note : join(j.site, j.dur > 0 ? Ui.clock(j.dur) : "", Ui.size(j.size))) : j.live;
-            sub.setText(t); sub.setTextColor(j.state == Job.FAIL ? Ui.BAD : Ui.MUTED);
+                ? (j.note.length() > 0 ? j.note : join(Ui.size(j.size), j.dur > 0 ? Ui.clock(j.dur) : "", j.site)) : j.live;
+            sub.setMaxLines(j.state == Job.FAIL ? 4 : 2); sub.setText(t); sub.setTextColor(j.state == Job.FAIL ? Ui.BAD : Ui.MUTED);
             int ic = j.active() ? R.drawable.ic_pause : j.state == Job.DONE ? R.drawable.ic_more : j.state == Job.FAIL ? R.drawable.ic_retry : R.drawable.ic_down;
             if (ic != icon) { icon = ic; act.setImageResource(ic); act.setContentDescription(j.active() ? "وقّف مؤقتًا" : j.state == Job.DONE ? "اختيارات" : j.state == Job.FAIL ? "إعادة" : "كمّل"); }
         }

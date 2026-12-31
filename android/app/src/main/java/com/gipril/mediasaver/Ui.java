@@ -78,11 +78,14 @@ final class Ui {
         TextView t = new TextView(c);
         t.setText(s); t.setTextSize(size); t.setTextColor(color); t.setTypeface(f);
         t.setIncludeFontPadding(false);
-        t.setLineSpacing(dp(4), 1f);
+        t.setLineSpacing(dp(1), 1f);
         t.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG_RTL);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         return t;
     }
+
+    /** A line of small facts: always reads right to left, whatever language is inside. */
+    static TextView meta(Context c, String s, float size) { TextView t = text(c, s, size, MUTED, R); t.setTextDirection(View.TEXT_DIRECTION_RTL); return t; }
 
     static ImageView icon(Context c, int res, int color, int size) {
         ImageView v = new ImageView(c);

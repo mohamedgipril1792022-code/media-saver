@@ -151,6 +151,14 @@ final class Engine {
 
     static final Pattern IMG = Pattern.compile("\\.(jpe?g|png|webp|gif)(\\?|#|$)", Pattern.CASE_INSENSITIVE);
 
+    static String fileTitle(String u) {
+        String n = null; try { n = Uri.parse(u).getLastPathSegment(); } catch (Throwable t) { }
+        return n == null || n.length() == 0 ? "ملف" : tidy(n.replaceAll("\\.[A-Za-z0-9]{2,4}$", ""));
+    }
+
+    /** File names used as titles read better with spaces. */
+    static String tidy(String s) { return s.contains(" ") ? s : s.replace('_', ' ').trim(); }
+
     static void cancelLook() { try { YoutubeDL.INSTANCE.destroyProcessById("look"); } catch (Throwable t) { } }
 
     /** Reads the link without downloading. wholeList: also list the playlist a video belongs to. */
@@ -168,13 +176,15 @@ final class Engine {
             q.addOption("--playlist-end", "300"); q.addOption("--socket-timeout", "20");
             q.addOption(inList && !wholeList ? "--no-playlist" : "--yes-playlist");
             if (ck != null) q.addOption("--cookies", ck.getAbsolutePath());
+            if ((c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) q.addOption("-v");
             String out = YoutubeDL.INSTANCE.execute(q, "look", null).getOut();
             int a = out.indexOf('{');
             parse(new JSONObject(a > 0 ? out.substring(a) : out), r);
-            r.inList = inList && !wholeList;
+            r.title = tidy(r.title); r.inList = inList && !wholeList;
             return r;
         } catch (Throwable t) {
             if (Thread.interrupted() || String.valueOf(t).contains("Cancel")) throw new InterruptedException();
+            android.util.Log.i("msdl", "LOOK " + url + " " + t.getMessage());
             Info alt = null;
             if (host(url).equals("instagram.com")) alt = instagram(url);
             if (alt == null) alt = image(url);
@@ -287,8 +297,7 @@ final class Engine {
             Info r = new Info(); r.url = url; r.site = site(url); r.kind = "image"; r.hasAudio = r.hasVideo = false;
             if (ct.startsWith("image/")) {
                 r.direct = r.thumb = url;
-                String n = Uri.parse(url).getLastPathSegment();
-                r.title = n == null ? "صورة" : n.replaceAll("\\.[A-Za-z]{3,4}$", "");
+                r.title = fileTitle(url);
                 h.disconnect();
                 return r;
             }
@@ -338,7 +347,7 @@ final class Engine {
         q.addOption("--windows-filenames"); q.addOption("--no-mtime"); q.addOption("--newline"); q.addOption("--no-warnings");
         q.addOption("--socket-timeout", "20"); q.addOption("--retries", "10"); q.addOption("--fragment-retries", "10");
         q.addOption("-N", "4");
-        q.addOption("-o", dir.getAbsolutePath() + "/%(title).80s.%(ext)s");
+        q.addOption("-o", dir.getAbsolutePath() + "/" + (j.cut.length() > 0 ? j.title.replaceAll("[\\\\/:*?\"<>|\\n\\r\\t]", " ").replace("%", "%%") : "%(title).80s") + ".%(ext)s");
         if (ck != null) q.addOption("--cookies", ck.getAbsolutePath());
         if (j.referer.length() > 0) q.addOption("--referer", j.referer);
         if (attempt == 1) q.addOption("--user-agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1");
@@ -346,7 +355,7 @@ final class Engine {
         boolean tag = extras && Ui.sp(c).getBoolean("tags", true);
         if (j.q.equals("mp3") || j.q.equals("m4a")) {
             q.addOption("-x"); q.addOption("--audio-format", j.q); q.addOption("--audio-quality", "0");
-            q.addOption("-f", j.q.equals("mp3") ? "ba/b" : "ba[ext=m4a]/ba/b");
+            q.addOption("-f", (j.q.equals("mp3") ? "ba" : "ba[ext=m4a]/ba") + "/b[height<=480]/b[height<=720]/b");
             if (tag) { q.addOption("--embed-metadata"); q.addOption("--embed-thumbnail"); q.addOption("--convert-thumbnails", "jpg"); }
         } else {
             q.addOption("-f", "bv*+ba/b");

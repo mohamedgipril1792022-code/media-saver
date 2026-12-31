@@ -26,7 +26,7 @@ import java.util.Collections;
 final class HomePage {
     final MainActivity a;
     final ScrollView view;
-    final LinearLayout body, clip, result, recent;
+    final LinearLayout body, clip, result, recent, buttons;
     final EditText in;
     Thread worker;
     int turn = 0;
@@ -66,7 +66,8 @@ final class HomePage {
         in.setSingleLine(false); in.setMaxLines(4);
         in.setOnEditorActionListener((v, x, e) -> { go(in.getText().toString()); return true; });
         hero.addView(in, Ui.fill(20));
-        LinearLayout bt = Ui.row(a);
+        LinearLayout bt = Ui.row(a); buttons = bt;
+        in.setOnFocusChangeListener((v, f) -> { if (f) roomy(true); });
         TextView go = Ui.button(a, "شوف الرابط", R.drawable.ic_search, Ui.MANGO, 0xFF15183C);
         go.setOnClickListener(v -> go(in.getText().toString()));
         TextView paste = Ui.button(a, "الصق", R.drawable.ic_paste, 0x33FFFFFF, 0xFFFFFFFF);
@@ -132,13 +133,17 @@ final class HomePage {
 
     void stopLook() { turn++; if (worker != null) { worker.interrupt(); worker = null; new Thread(Engine::cancelLook).start(); } }
 
-    void clear() { stopLook(); result.removeAllViews(); in.setText(""); fillRecent(); }
+    /** With a link open the top shrinks, so its choices and the download button fit on the screen. */
+    void roomy(boolean on) { Ui.show(buttons, on); in.setMaxLines(on ? 4 : 1); if (!on) in.scrollTo(0, 0); }
+
+    void clear() { stopLook(); roomy(true); result.removeAllViews(); in.setText(""); fillRecent(); }
 
     LinearLayout card() {
         result.removeAllViews();
         LinearLayout c = Ui.col(a);
         c.setBackground(Ui.shape(Ui.CARD, 24)); c.setPadding(Ui.dp(16), Ui.dp(16), Ui.dp(16), Ui.dp(16));
         result.addView(c, Ui.fill(16));
+        roomy(false);
         view.post(() -> view.smoothScrollTo(0, 0));
         Ui.show(recent, false);
         return c;
@@ -200,7 +205,7 @@ final class HomePage {
         LinearLayout w = Ui.col(a);
         TextView t = Ui.text(a, r.title.length() > 0 ? r.title : r.url, 17, Ui.INK, Ui.B); t.setMaxLines(3); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         w.addView(t);
-        w.addView(Ui.text(a, r.by.length() > 0 ? r.by + "، " + r.site : r.site, 14, Ui.MUTED, Ui.R), Ui.fill(6));
+        w.addView(Ui.meta(a, r.by.length() > 0 ? r.by + "، " + r.site : r.site, 14), Ui.fill(4));
         l.addView(w, Ui.grow(0));
         ImageView x = Ui.iconBtn(a, R.drawable.ic_close, "إغلاق", Ui.MUTED, 0); x.setOnClickListener(v -> clear());
         l.addView(x, Ui.lp(44, 44, 0, 4, -8, -6, 0));
@@ -292,8 +297,9 @@ final class HomePage {
                 }
                 name = label(Integer.parseInt(q)); size = r.res.get(Integer.parseInt(q));
             }
-            go.setText("حمّل " + name + (size > 0 && !(open && from != null && from.length() + to.length() > 0) ? "، حوالي " + Ui.size(size) : ""));
+            go.setText("حمّل " + name + (size > 0 ? "، حوالي " + Ui.size(size) : ""));
             if (extra.getChildCount() == 0) more();
+            if (cutting()) go.setText("حمّل الجزء ده، " + name);
         }
 
         void pick(String name, String what, double size, boolean on, Runnable r) {
@@ -305,6 +311,8 @@ final class HomePage {
             l.setClickable(true); l.setFocusable(true); l.setSelected(on); l.setOnClickListener(v -> r.run());
             opts.addView(l, Ui.fill(2));
         }
+
+        boolean cutting() { return open && from != null && from.length() + to.length() > 0; }
 
         EditText time(String hint) {
             EditText e = new EditText(a); e.setHint(hint); e.setTypeface(Ui.R); e.setTextSize(15); e.setTextColor(Ui.INK); e.setHintTextColor(Ui.MUTED);
@@ -339,6 +347,12 @@ final class HomePage {
                 String f0 = from == null ? "" : from.getText().toString(), t0 = to == null ? "" : to.getText().toString();
                 extra.addView(Ui.text(a, "قص جزء من " + Ui.clock(r.dur) + "، اكتب الوقت زي 1:30", 14, Ui.MUTED, Ui.R), Ui.fill(14));
                 from = time("من البداية"); to = time("لحد الآخر"); from.setText(f0); to.setText(t0);
+                android.text.TextWatcher w = new android.text.TextWatcher() {
+                    @Override public void beforeTextChanged(CharSequence s, int x, int y, int z) { }
+                    @Override public void onTextChanged(CharSequence s, int x, int y, int z) { }
+                    @Override public void afterTextChanged(android.text.Editable e) { draw(); }
+                };
+                from.addTextChangedListener(w); to.addTextChangedListener(w);
                 LinearLayout l = Ui.row(a); l.addView(from, Ui.grow(0)); l.addView(to, Ui.grow(10));
                 extra.addView(l, Ui.fill(8));
             }
@@ -351,13 +365,14 @@ final class HomePage {
                 double f = from.length() == 0 ? 0 : secs(from.getText().toString()), t = to.length() == 0 ? r.dur : secs(to.getText().toString());
                 if (f < 0 || t < 0 || f >= t || f >= r.dur) { Toast.makeText(a, "راجع وقت القص: لازم «من» يبقى قبل «لحد»", Toast.LENGTH_LONG).show(); return; }
                 t = Math.min(t, Math.ceil(r.dur));
-                if (f > 0 || t < Math.floor(r.dur)) { j.cut = plain(f) + "-" + plain(t); j.dur = t - f; j.title = r.title + " (" + plain(f).replace(':', '.') + ")"; }
+                if (f > 0 || t < Math.floor(r.dur)) { j.cut = plain(f) + "-" + plain(t); j.dur = t - f; j.title = r.title + " (" + mark(f) + " - " + mark(t) + ")"; }
             }
             start(j);
         }
     }
 
     static String plain(double s) { long x = Math.round(s); return String.format(java.util.Locale.US, "%d:%02d:%02d", x / 3600, x / 60 % 60, x % 60); }
+    static String mark(double s) { return plain(s).replaceFirst("^0:0?", "").replace(':', '.'); }
     static double secs(String s) {
         StringBuilder b = new StringBuilder(); for (char c : s.trim().toCharArray()) b.append(Character.isDigit(c) ? (char) ('0' + Character.digit(c, 10)) : c == '.' || c == '،' || c == '-' ? ':' : c);
         double v = 0;
@@ -415,7 +430,7 @@ final class HomePage {
         for (String u : ls) { TextView t = Ui.text(a, u.replaceFirst("https?://(www\\.)?", ""), 13, Ui.MUTED, Ui.R); t.setSingleLine(true); t.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE); t.setTextDirection(View.TEXT_DIRECTION_LTR); c.addView(t, Ui.fill(8)); }
         presets(c);
         TextView go = Ui.button(a, "حمّلهم كلهم", R.drawable.ic_down, Ui.ACC, Ui.ONACC);
-        go.setOnClickListener(v -> { ArrayList<Job> l = new ArrayList<>(); for (String u : ls) l.add(Queue.make(u, preset[0])); Collections.reverse(l); send(l); });
+        go.setOnClickListener(v -> { ArrayList<Job> l = new ArrayList<>(); for (String u : ls) { Job j = Queue.make(u, preset[0]); if (Engine.IMG.matcher(u).find()) { j.q = "img"; j.direct = u; j.title = Engine.fileTitle(u); } l.add(j); } Collections.reverse(l); send(l); });
         c.addView(go, Ui.fill(14));
     }
 
