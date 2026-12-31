@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.gipril.mediasaver'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.gipril.mediasaver'
+        minSdk 24
+        targetSdk 33
+        versionCode 25
+        versionName '25'
+        ndk { abiFilters(*((project.findProperty('abis') ?: 'arm64-v8a,armeabi-v7a').split(','))) }
+    }
+    signingConfigs {
+        rel {
+            storeFile file('release.p12')
+            storePassword System.getenv('KS_PASS')
+            keyAlias 'app'
+            keyPassword System.getenv('KS_PASS')
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.rel }
+        debug { signingConfig signingConfigs.rel }
+    }
+    packaging { jniLibs { useLegacyPackaging = true } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
+    implementation 'io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1'
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+}
