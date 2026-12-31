@@ -82,7 +82,11 @@ final class Thumbs {
                 m.setDataSource(c, u);
                 Bitmap b;
                 if (mime.startsWith("audio")) { byte[] p = m.getEmbeddedPicture(); b = p == null ? null : BitmapFactory.decodeByteArray(p, 0, p.length); }
-                else b = m.getFrameAtTime(1000000);
+                else {
+                    long ms = 0; try { ms = Long.parseLong(m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)); } catch (Throwable t) { }
+                    b = m.getFrameAtTime(Math.max(1000, ms / 8) * 1000);
+                    if (b == null) b = m.getFrameAtTime();
+                }
                 if (b == null) return null;
                 float k = (float) px / Math.min(b.getWidth(), b.getHeight());
                 return k < 1 ? Bitmap.createScaledBitmap(b, Math.max(1, Math.round(b.getWidth() * k)), Math.max(1, Math.round(b.getHeight() * k)), true) : b;

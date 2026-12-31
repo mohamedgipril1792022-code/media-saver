@@ -78,7 +78,7 @@ final class Ui {
         TextView t = new TextView(c);
         t.setText(s); t.setTextSize(size); t.setTextColor(color); t.setTypeface(f);
         t.setIncludeFontPadding(false);
-        t.setLineSpacing(dp(1), 1f);
+        t.setLineSpacing(0, 0.96f);
         t.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG_RTL);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         return t;

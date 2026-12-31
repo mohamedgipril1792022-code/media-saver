@@ -28,6 +28,7 @@ final class HomePage {
     final ScrollView view;
     final LinearLayout body, clip, result, recent, buttons;
     final EditText in;
+    final TextView shut;
     Thread worker;
     int turn = 0;
     String offered = "";
@@ -66,8 +67,12 @@ final class HomePage {
         in.setSingleLine(false); in.setMaxLines(4);
         in.setOnEditorActionListener((v, x, e) -> { go(in.getText().toString()); return true; });
         hero.addView(in, Ui.fill(20));
+        shut = Ui.text(a, "", 15, 0xFFFFFFFF, Ui.R);
+        shut.setTextDirection(View.TEXT_DIRECTION_LTR); shut.setSingleLine(true); shut.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE); shut.setGravity(Gravity.CENTER_VERTICAL);
+        shut.setMinHeight(Ui.dp(48)); shut.setPadding(Ui.dp(16), 0, Ui.dp(16), 0); shut.setBackground(Ui.press(Ui.shape(0x26FFFFFF, 16), 16));
+        shut.setOnClickListener(v -> { roomy(true); in.requestFocus(); in.setSelection(in.length()); });
+        hero.addView(shut, Ui.fill(14)); Ui.show(shut, false);
         LinearLayout bt = Ui.row(a); buttons = bt;
-        in.setOnFocusChangeListener((v, f) -> { if (f) roomy(true); });
         TextView go = Ui.button(a, "شوف الرابط", R.drawable.ic_search, Ui.MANGO, 0xFF15183C);
         go.setOnClickListener(v -> go(in.getText().toString()));
         TextView paste = Ui.button(a, "الصق", R.drawable.ic_paste, 0x33FFFFFF, 0xFFFFFFFF);
@@ -134,7 +139,7 @@ final class HomePage {
     void stopLook() { turn++; if (worker != null) { worker.interrupt(); worker = null; new Thread(Engine::cancelLook).start(); } }
 
     /** With a link open the top shrinks, so its choices and the download button fit on the screen. */
-    void roomy(boolean on) { Ui.show(buttons, on); in.setMaxLines(on ? 4 : 1); if (!on) in.scrollTo(0, 0); }
+    void roomy(boolean on) { on = on || in.length() == 0; Ui.show(buttons, on); Ui.show(in, on); Ui.show(shut, !on); shut.setText(in.getText().toString().replaceFirst("https?://(www\\.)?", "")); }
 
     void clear() { stopLook(); roomy(true); result.removeAllViews(); in.setText(""); fillRecent(); }
 

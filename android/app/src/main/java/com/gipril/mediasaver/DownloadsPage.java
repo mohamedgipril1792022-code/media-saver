@@ -106,8 +106,8 @@ final class DownloadsPage implements Queue.Watch {
             l.setPadding(Ui.dp(10), Ui.dp(10), Ui.dp(4), Ui.dp(10)); l.setBackground(Ui.press(Ui.shape(Ui.CARD, 20), 20));
             l.addView(th, Ui.lp(104, 72, 0, 0, 0, 0, 0));
             LinearLayout w = Ui.col(a);
-            name.setMaxLines(2); name.setEllipsize(android.text.TextUtils.TruncateAt.END); name.setLineSpacing(0, 1); w.addView(name);
-            LinearLayout s = Ui.row(a); s.setGravity(Gravity.TOP); s.addView(pct, Ui.lp(-2, -2, 0, 0, 0, 8, 0)); sub.setMaxLines(2); sub.setLineSpacing(0, 1); s.addView(sub, Ui.grow(0));
+            name.setMaxLines(2); name.setEllipsize(android.text.TextUtils.TruncateAt.END); name.setLineSpacing(0, .92f); w.addView(name);
+            LinearLayout s = Ui.row(a); s.setGravity(Gravity.TOP); s.addView(pct, Ui.lp(-2, -2, 0, 0, 0, 8, 0)); sub.setMaxLines(2); sub.setLineSpacing(0, .92f); s.addView(sub, Ui.grow(0));
             w.addView(s, Ui.fill(6));
             l.addView(w, Ui.grow(12)); l.addView(act);
             l.setClickable(true);

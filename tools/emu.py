@@ -50,7 +50,8 @@ def finish(n, sec=240):
     for x in j: say('JOB', x['state'], x['q'], x['title'][:40], x['size'], [f['name'] for f in x['files']], x['cut'], x['note'], x['err'][-300:])
 
 def walk():
-    adb('install', '-r', 'app.apk', t=300)
+    say('old', adb('install', 'old.apk', t=300)); adb('shell', 'am', 'start', '-n', PK + '/.MainActivity'); time.sleep(15)
+    say('update', adb('install', '-r', 'app.apk', t=300))
     adb('shell', 'pm', 'grant', PK, 'android.permission.POST_NOTIFICATIONS')
     adb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed')
     adb('logcat', '-c')
@@ -82,6 +83,8 @@ def walk():
     key(4, 2); shot('18-home2')
     tap('التحميلات', last=True); shot('19-downloads'); tap('اختيارات'); shot('20-menu')
     if tap('افتح', wait=0): time.sleep(2.2); shot('21-player'); key(4)
+    b = [b for n, b in nodes() if n.startswith('x36xhzz (')]
+    if b: press(b[0]); time.sleep(2.2); shot('21-video'); key(4)
     adb('shell', 'cmd', 'uimode', 'night', 'yes'); time.sleep(5); shot('22-dark')
     tap('الرئيسية'); time.sleep(1); shot('23-darkhome')
     tap('المتصفح'); time.sleep(8); shot('24-browser')
